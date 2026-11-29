@@ -1,0 +1,218 @@
+#import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatefulWidget {
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool isDark = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      theme: ThemeData(
+        colorSchemeSeed: Colors.blue,
+        brightness: Brightness.light,
+      ),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.blue,
+        brightness: Brightness.dark,
+      ),
+      home: HomePage(
+        isDark: isDark,
+        changeTheme: () {
+          setState(() {
+            isDark = !isDark;
+          });
+        },
+      ),
+    );
+  }
+}
+
+// Product data
+List<Map<String, dynamic>> products = [
+  {
+    'name': 'Headphones',
+    'price': 1299,
+    'image':
+        'https://i.postimg.cc/JzS6hbh2/Big-apple-earpods-headphones-steve-jobs.jpg',
+    'description': 'Good quality headphones for listening to music.',
+  },
+  {
+    'name': 'rolax ni hayb',
+    'price': 500000,
+    'image': 'https://i.postimg.cc/zfcgNjXQ/images.jpg',
+    'description': 'A stylish watch for everyday use.',
+  },
+  {
+    'name': 'Backpack',
+    'price': 899,
+    'image': 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500',
+    'description': 'A useful backpack for school and travel.',
+  },
+  {
+    'name': 'Shoes',
+    'price': 1899,
+    'image': 'https://i.postimg.cc/D0d0Sdn2/images-(1).jpg',
+    'description': 'Comfortable shoes for everyday use.',
+  },
+  {
+    'name': 'Camera',
+    'price': 5999,
+    'image':
+        'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500',
+    'description': 'A camera for taking pictures.',
+  },
+  {
+    'name': 'Sunglasses',
+    'price': 699,
+    'image':
+        'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500',
+    'description': 'Stylish sunglasses for sunny days.',
+  },
+];
+
+class HomePage extends StatelessWidget {
+  final bool isDark;
+  final VoidCallback changeTheme;
+
+  HomePage({required this.isDark, required this.changeTheme});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('My Product Catalog'),
+        actions: [
+          IconButton(
+            onPressed: changeTheme,
+            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+          ),
+        ],
+      ),
+
+      // Responsive layout
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          int columns = 1;
+
+          if (constraints.maxWidth >= 840) {
+            columns = 3;
+          } else if (constraints.maxWidth >= 600) {
+            columns = 2;
+          }
+
+          return GridView.builder(
+            padding: EdgeInsets.all(10),
+            itemCount: products.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              childAspectRatio: 0.8,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemBuilder: (context, index) {
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            DetailsPage(product: products[index]),
+                      ),
+                    );
+                  },
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Image.network(
+                          products[index]['image'],
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) {
+                            return Icon(Icons.image_not_supported);
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Column(
+                          children: [
+                            Text(
+                              products[index]['name'],
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text('₱${products[index]['price']}'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+// Product details page
+class DetailsPage extends StatelessWidget {
+  final Map<String, dynamic> product;
+
+  DetailsPage({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Product Details')),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.network(
+              product['image'],
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stack) {
+                return Icon(Icons.image_not_supported);
+              },
+            ),
+            SizedBox(height: 20),
+            Text(
+              product['name'],
+              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 10),
+            Text('Price: ₱${product['price']}', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 15),
+            Text(
+              'Description:',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 5),
+            Text(product['description']),
+          ],
+        ),
+      ),
+    );
+  }
+}
